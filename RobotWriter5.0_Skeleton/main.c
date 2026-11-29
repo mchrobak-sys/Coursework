@@ -5,6 +5,7 @@
 #include "rs232.h"
 #include "serial.h"
 #include "Functions/ConvertingToGcode/ConvertingToGcode.h"
+#include "Functions/CreatingGridSize/CreatingGridSize.h"
 
 
 
