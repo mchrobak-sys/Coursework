@@ -105,6 +105,7 @@ int drawShape(struct shapeData*shape,int row, int col,float gridSize)
     return 0;
 }
 
+/*
 
 #include "../OpeningReadingShapeFiles/OpeningReadingShapesFile.c"
 
@@ -114,6 +115,7 @@ void SendCommands(char *buffer) //A replacement for the 'main main' for testing 
     printf("%s",buffer);
 
 }
+
 
 
 int main(void)
@@ -171,3 +173,4 @@ int main(void)
     return 0; 
 
 }
+*/

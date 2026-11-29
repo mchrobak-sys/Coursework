@@ -4,15 +4,31 @@
 #include <windows.h>
 #include "rs232.h"
 #include "serial.h"
+#include "Functions/ConvertingToGcode/ConvertingToGcode.h"
+
+
 
 #define bdrate 115200               /* 115200 baud */
 
 void SendCommands (char *buffer );
 
+
+//Failures 
+// -1 = The shape file could not be opened 
+// -2 = The first line could not be read 
+// -3 = The name of the shape and the number of points could not be read 
+// -4 = The x,y,z points could not be read 
+// -5 = There is not enough memory allocated for the shapesList 
+// -6 = There is not enough memory allocated for pointsList 
+// -9 = The user inputted the wrong value for either the size of the grid or the co-ordinate inputted is outside of the 1-3 range 
+
 int main()
 {
+  
     char buffer[100];
- 
+    struct Shapes allShapes;
+    int result;
+
     // If we cannot open the port then give up immediatly
     if ( CanRS232PortBeOpened() == -1 )
     {
@@ -42,29 +58,29 @@ int main()
     sprintf (buffer, "S0\n");
     SendCommands(buffer);
 
-    // These are sample commands to draw out some information - these are the ones you will be generating.
-    sprintf (buffer, "G0 X-13.41849 Y0.000\n");
-    SendCommands(buffer);
-    sprintf (buffer, "S1000\n");
-    SendCommands(buffer);
-    sprintf (buffer, "G1 X-13.41849 Y-4.28041\n");
-    SendCommands(buffer);
-    sprintf (buffer, "G1 X-13.41849 Y0.0000\n");
-    SendCommands(buffer);
-    sprintf (buffer, "G1 X-13.41089 Y4.28041\n");
-    SendCommands(buffer);
-    sprintf (buffer, "S0\n");
-    SendCommands(buffer);
-    sprintf (buffer, "G0 X-7.17524 Y0\n");
-    SendCommands(buffer);
-    sprintf (buffer, "S1000\n");
-    SendCommands(buffer);
-    sprintf (buffer, "G0 X0 Y0\n");
-    SendCommands(buffer);
+    
+    
+    result = readShapesFile(&allShapes); //reading the shapes file to dynamic memory 
+
+    if (result != 0) //Checks if the shapes file was read correctly 
+        {
+            printf("The shapes were not read %d\n",result);
+            CloseRS232Port();  // closes COM port if there is an error with the reading the shapes file 
+            return result; // catches the error code and shows it 
+
+        }
+
+    drawShape(&allShapes.shapesList[0],1,1,90); // a direct command to draw the square in the bottom left cell on a 90x90 grid 
+
+    sprintf(buffer, "S0\n"); // Once the square is drawn the pen is to be lifted 
+    SendCommands(buffer); // That command is sent to the robot 
+    sprintf (buffer, "G0 X0 Y0\n");// The robot is set to return to the origin (0,0) of the grid  
+    SendCommands(buffer); // The command to actually move to the origin is sent 
     
 
     // Before we exit the program we need to close the COM port
-    CloseRS232Port();
+    freeShapes(&allShapes); // frees the dynamic memory before programme is closed 
+    CloseRS232Port(); //Closes the port stopping communication 
     printf("Com port now closed\n");
 
     return (0);
@@ -80,3 +96,7 @@ void SendCommands (char *buffer )
     Sleep(100); // Can omit this when using the writing robot but has minimal effect
     // getch(); // Omit this once basic testing with emulator has taken place
 }
+
+//create a pointer (in main) and pass it to the function to create a dynamic array 
+//in the function create a struct within a struct 
+//
