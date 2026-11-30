@@ -29,6 +29,16 @@ int main()
     char buffer[100];
     struct Shapes allShapes;
     int result;
+    int i;  // This is a loop counter used to go through the shapes list 
+    int player; // This will keep track of which players turn it is  
+    int shapeChoice; // This will hold the number the player types in based on the shapes shown  
+    int playerShape[2]; // This will hold and keep the number each player has chosen 
+    int positionTracker[3][3] = {0}; //This will keep track of what positions have been played an innitially all cells will be set to zero 
+    int turn;// This will count the turns up to 9  
+    int row, col; 
+    int correct;//This will be running until the users enter in a suitable format 
+    char noNum[50];//This will clear any inputs that are invalid making sure that invalid inputs cannot get through 
+    float gridHeight,gridWidth;
 
     // If we cannot open the port then give up immediatly
     if ( CanRS232PortBeOpened() == -1 )
@@ -71,9 +81,54 @@ int main()
 
         }
 
-    drawShape(&allShapes.shapesList[0],1,1,90); // a direct command to draw the square in the bottom left cell on a 90x90 grid 
+    printf("Pick a shape from this selection\n");
+    for (i = 0;i<allShapes.shapeNumber;i++) //This will display all of the shapes which were read from the shapes file and add a number next to it which can be selected 
+    {
 
-    sprintf(buffer, "S0\n"); // Once the square is drawn the pen is to be lifted 
+        printf("%d:%s\n",i+1,allShapes.shapesList[i].shapeName);
+
+    }
+
+    //This section allows the players to pick a shape, checking if they have chosen a number,
+    //a number that is available. If they have not it will allow them to pick again 
+    for (player =1 ; player<=2;player ++)
+    {
+        correct = 0; // This resets the loop to the question these questions will be asked 
+        while (correct == 0)
+        {
+            printf("Can player %d enter a number corresponding with the shape",player);
+
+            if(scanf("%d",&shapeChoice)!=1) // makes sure that the value inputted is a number not a letter or a symbol 
+            {
+                printf("That is not a number please try again\n");
+                scanf("%s",noNum); // this will remove any input which is incorrect so on the next loop it will not be read again 
+
+            } 
+            else if (shapeChoice<1 || shapeChoice>allShapes.shapeNumber)// This checks if the number inputted matches the shapes shown 
+            {
+
+                printf("Pick a number between 1 and %d\n",allShapes.shapeNumber);
+
+            }
+            else if (player ==2&&shapeChoice==playerShape[0]) //This makes sure that player 2 cannot pick the same shape as player 1 
+            {
+
+                printf("Player 1 has already chosen that shape, please pick a different shape\n");
+
+            }
+            else // If the user enters a valid input, the value they inputted will be stored 
+            {
+
+                playerShape[player-1] = shapeChoice; // I have used player -1 as the array starts at 0 
+                correct = 1;
+
+            }
+
+        }
+
+    }
+
+    sprintf(buffer, "S0\n"); // Once the game if finshed the pen will be lifted up 
     SendCommands(buffer); // That command is sent to the robot 
     sprintf (buffer, "G0 X0 Y0\n");// The robot is set to return to the origin (0,0) of the grid  
     SendCommands(buffer); // The command to actually move to the origin is sent 

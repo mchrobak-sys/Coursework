@@ -17,7 +17,7 @@ int getCreatingGridSize(float *Height, float *Width)
             while (getchar() !='\n'); //removes the bad input 
         }
         
-        else if (*Width< MIN || *Width>Max || *Height<MIN || *Height>Max ) // Checks if the user inputs are within the range of the breif 
+        else if (*Width< GRID_MIN || *Width>GRID_MAX || *Height<GRID_MIN || *Height>GRID_MAX ) // Checks if the user inputs are within the range of the breif 
         {
             printf("The height and width must be within the range of 30-100, please enter your value again\n");
         }
@@ -29,6 +29,7 @@ int getCreatingGridSize(float *Height, float *Width)
     return 0;
 }
 
+/*
 int main(void)
 {
     float Width, Height; 
@@ -40,3 +41,5 @@ int main(void)
     return 0;
 
 }
+
+*/
