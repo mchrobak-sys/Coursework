@@ -6,7 +6,7 @@
 #include "serial.h"
 #include "Functions/ConvertingToGcode/ConvertingToGcode.h"
 #include "Functions/CreatingGridSize/CreatingGridSize.h"
-
+#include"Functions/CreatingGridSize/drawGrid.h"
 
 
 #define bdrate 115200               /* 115200 baud */
@@ -35,10 +35,10 @@ int main()
     int playerShape[2]; // This will hold and keep the number each player has chosen 
     int positionTracker[3][3] = {0}; //This will keep track of what positions have been played an innitially all cells will be set to zero 
     int turn;// This will count the turns up to 9  
-    int row, col; 
+    int row, col; //These are the rows and columns of the grid which specify the cells 
     int correct;//This will be running until the users enter in a suitable format 
     char noNum[50];//This will clear any inputs that are invalid making sure that invalid inputs cannot get through 
-    float gridHeight,gridWidth;
+    float gridHeight,gridWidth; // This is the height and width of the grid 
 
     // If we cannot open the port then give up immediatly
     if ( CanRS232PortBeOpened() == -1 )
@@ -120,13 +120,87 @@ int main()
             {
 
                 playerShape[player-1] = shapeChoice; // I have used player -1 as the array starts at 0 
-                correct = 1;
+                correct = 1; // Loop will end as a valid input has been reached 
 
             }
 
         }
 
     }
+
+    getCreatingGridSize(&gridHeight,&gridWidth); // Gets the grid size from the user 
+
+    drawGrid(gridWidth); // draws the 2 vertical and 2 horizontal lines 
+
+    player =1; // The starting player. Who ever is player 1 will always start 
+
+
+    //In this section of code the game is played. Where the player inputs the co-ordinates of 
+    //their chosen cells. Then the other player is asked. There are checks in place to make sure 
+    //the co-orindates are 'real' and each player chooses an empty cell. If these errors occur 
+    //The users will be asked again to input a correct value.This will continue until 9 moves have been made.
+    for (turn =1;turn<=9;turn++) //max of 9 turns as there is only 9 cells 
+    {
+        correct = 0; //Set to zero so the questions are asked 
+
+        while(correct ==0) // This is a loop which will continue asking the user the co-ordinated until they enter a 
+        //valid value 
+        {
+            printf("Can player %d enter a co-ordinate",player); 
+            
+        
+
+            if(scanf("%d %d",&row,&col)!=2) // Checks 2 sperate numbers were typed. If the user wants 3,2 typing 32 will not work 
+            {
+
+                scanf("%s",noNum); // If their value is incorrect it will just get stored here so on the loop there will not be any confusion or remaining inputs 
+                printf("Make sure the value you put in is seperate (3,2) will not work as 32\n");
+            }
+            else if(row<1||row>3||col<1||col>3) // Checks that the co-ordinates the user inputted are in the grid i.e in the range of 1-3 for rows and cells 
+            {
+
+                printf("The row and column selected must be between 1 and 3");
+
+            }
+            else if(positionTracker[row-1][col-1]!=0) //This makes sure that the cell the user wants to put the value into is empty. 
+                                                      //0 means it is empty, 1 or 2 means a player has already chosen it 
+                                                      //Since the matrix is originally set to {0}. By checking it against non zero 
+                                                      //We can see that a player has placed a shape there 
+            {
+
+                printf("The other player has already taken this position\n");
+
+            }
+            else
+            {
+                positionTracker[row-1][col-1] = player; // If no errors occur duing the input the players chosen cell will be stored 
+                correct =1; 
+            }
+        }
+
+
+        //This part of code is still in the for loop, so it will also be excecuted with the code above 
+        //In this section drawing the shape in the chosen shape and then switching the player occurs 
+        drawShape(&allShapes.shapesList[playerShape[player-1]-1],row,col,gridWidth); // draws the chosen shae
+
+        if(player ==1) //Since player 1 starts first, by checking if its the first players turn at this point 
+                       //allows us to switch it to player 2. As if the code excecutes to this point it is currently player 1's turn 
+        {
+
+            player =2;
+
+        }
+        else          //If player 1 isnt the current player, then there will be a switch to player 1 
+        {
+
+            player = 1;
+
+        }
+    }
+
+
+    printf("The grid is full\n"); 
+
 
     sprintf(buffer, "S0\n"); // Once the game if finshed the pen will be lifted up 
     SendCommands(buffer); // That command is sent to the robot 
