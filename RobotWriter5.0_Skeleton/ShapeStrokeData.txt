@@ -1,4 +1,4 @@
-NumShapes 5
+NumShapes 6
 SQUARE 4 
 16 0 1
 16 16 1
@@ -40,5 +40,12 @@ CROSS 14
 0 5 1
 5 5 1
 5 0 1
+0 0 0
+CustomRhombus 6
+8 4 0 
+16 4 1
+10 10 1
+6 10 1 
+8 4 1
 0 0 0
 
