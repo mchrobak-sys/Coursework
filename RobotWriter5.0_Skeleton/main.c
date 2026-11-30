@@ -6,8 +6,8 @@
 #include "serial.h"
 #include "Functions/ConvertingToGcode/ConvertingToGcode.h"
 #include "Functions/CreatingGridSize/CreatingGridSize.h"
-#include"Functions/CreatingGridSize/drawGrid.h"
-
+#include "Functions/CreatingGridSize/drawGrid.h"
+#include "Functions/CheckingWinner/CheckingWinner.h"
 
 #define bdrate 115200               /* 115200 baud */
 
@@ -39,6 +39,7 @@ int main()
     int correct;//This will be running until the users enter in a suitable format 
     char noNum[50];//This will clear any inputs that are invalid making sure that invalid inputs cannot get through 
     float gridHeight,gridWidth; // This is the height and width of the grid 
+    int winner = 0; 
 
     // If we cannot open the port then give up immediatly
     if ( CanRS232PortBeOpened() == -1 )
@@ -139,7 +140,7 @@ int main()
     //their chosen cells. Then the other player is asked. There are checks in place to make sure 
     //the co-orindates are 'real' and each player chooses an empty cell. If these errors occur 
     //The users will be asked again to input a correct value.This will continue until 9 moves have been made.
-    for (turn =1;turn<=9;turn++) //max of 9 turns as there is only 9 cells 
+    for (turn =1;turn<=9 && winner == 0 ;turn++) //max of 9 turns as there is only 9 cells 
     {
         correct = 0; //Set to zero so the questions are asked 
 
@@ -183,6 +184,15 @@ int main()
         //In this section drawing the shape in the chosen shape and then switching the player occurs 
         drawShape(&allShapes.shapesList[playerShape[player-1]-1],row,col,gridWidth); // draws the chosen shae
 
+        winner =checkWinner(positionTracker);
+
+        if(winner!=0)
+        {
+
+            printf("\nPlayer %d has won the game!\n",winner);
+
+        }
+
         if(player ==1) //Since player 1 starts first, by checking if its the first players turn at this point 
                        //allows us to switch it to player 2. As if the code excecutes to this point it is currently player 1's turn 
         {
@@ -197,10 +207,10 @@ int main()
 
         }
     }
-
-
-    printf("The grid is full\n"); 
-
+    if(winner == 0) //Checks is a winner has been found 
+    {
+    printf("\nThe game is a draw\n"); 
+    }
 
     sprintf(buffer, "S0\n"); // Once the game if finshed the pen will be lifted up 
     SendCommands(buffer); // That command is sent to the robot 
