@@ -2,6 +2,7 @@
 #include <stdlib.h> 
 #include "CreatingGridSize.h"
 
+
 int getCreatingGridSize(float *Height, float *Width)
 {
     int correct= 0 ; //This will create the loop, when 0 the input will be incorrect and 1 its correct  

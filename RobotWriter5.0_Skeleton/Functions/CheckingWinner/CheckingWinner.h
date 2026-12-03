@@ -1,6 +1,6 @@
 #ifndef CHECKINGWINNER_H //Guards the compiler 
-#define CHECKWINNER_H
+#define CHECKINGWINNER_H
 
-int checkWinner(int grid[3][3]);//returns 1 or 2 if the player gets 3 in a row and 0 if no one has won 
+int checkWinner(int grid[3][3],int *startRow,int *startCol, int *endRow, int *endCol);//Returns the winning player aswell as the first and last cell of winning line 
 
 #endif
