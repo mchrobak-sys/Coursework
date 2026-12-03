@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "ChoosingShapes.h"
+#include "ChoosingShapes.h" //Prototype for chooseShapes and struct Shapes
 
 //This function will display the shapes to the user which are read from the shapes file 
 //Each players shape is going to be stored in playerShape 

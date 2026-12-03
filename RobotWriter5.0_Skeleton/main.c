@@ -4,12 +4,13 @@
 #include <windows.h>
 #include "rs232.h"
 #include "serial.h"
-#include "Functions/ConvertingToGcode/ConvertingToGcode.h"
-#include "Functions/CreatingGridSize/CreatingGridSize.h"
-#include "Functions/CreatingGridSize/drawGrid.h"
-#include "Functions/CheckingWinner/CheckingWinner.h"
-#include "Functions/ChoosingShapes.h"
-#include "Functions/GettingMove.h"
+#include "Functions/ConvertingToGcode/ConvertingToGcode.h"//Converts the shape into g-code 
+#include "Functions/CreatingGridSize/CreatingGridSize.h" //asks the user for grid input 
+#include "Functions/CreatingGridSize/drawGrid.h"//draws the 2 vertical and 2 horizontal lines 
+#include "Functions/CheckingWinner/CheckingWinner.h"//checks for 3 shaapes in a row 
+#include "Functions/ChoosingShapes.h"// Allows the player to chose a shape 
+#include "Functions/GettingMove.h"// gets the users co ordinates and checks if its empty
+#include "Functions/drawWinLine.h" //draws a line through the winning shapes, starting from the centre of the shape 
 
 #define bdrate 115200               /* 115200 baud */
 
@@ -29,15 +30,17 @@ int main()
 {
   
     char buffer[100];
-    struct Shapes allShapes;
-    int result;
+    struct Shapes allShapes; // holds every shapoe read from the shapes file where its stored in the dynamic memeory 
+    int result;// Holds the error code from the shapes file 
     int player; // This will keep track of which players turn it is  
     int playerShape[2]; // This will hold and keep the number each player has chosen 
     int positionTracker[3][3] = {0}; //This will keep track of what positions have been played an innitially all cells will be set to zero 
     int turn;// This will count the turns up to 9  
     int row, col; //These are the rows and columns of the grid which specify the cells 
     float gridHeight,gridWidth; // This is the height and width of the grid 
-    int winner = 0; 
+    int winner = 0; // At the start there is no winner hence 0 
+    int winStartRow, winStartCol;// The first cell of the winning line 
+    int winEndRow, winEndCol;// The last cell of the winning line 
 
     // If we cannot open the port then give up immediatly
     if ( CanRS232PortBeOpened() == -1 )
@@ -79,7 +82,8 @@ int main()
             return result; // catches the error code and shows it 
 
         }
-        chooseShapes(&allShapes,playerShape);// Displays the shapes and lets the players chose
+
+    chooseShapes(&allShapes,playerShape);// Displays the shapes and lets the players chose
    
     getCreatingGridSize(&gridHeight,&gridWidth); // Gets the grid size from the user 
 
@@ -101,33 +105,28 @@ int main()
         //In this section drawing the shape in the chosen shape and then switching the player occurs 
         drawShape(&allShapes.shapesList[playerShape[player-1]-1],row,col,gridWidth); // draws the chosen shae
 
-        winner =checkWinner(positionTracker);
+        //Checks if the move makes 3 in a row, if it is the first and last cell of the line is filled in 
+        winner =checkWinner(positionTracker,&winStartRow,&winStartCol,&winEndRow,&winEndCol); // check winner will fill in the last and first cells 
 
         if(winner!=0)
         {
-
-            printf("\nPlayer %d has won the game!\n",winner);
-
+            //A player won so a line is drawn through the 3 shapes and the result is printed to the screen
+            drawWinLine(winStartRow,winStartCol,winEndRow,winEndCol,gridWidth);
+            printf("\nPlayer %d has won!\n",winner);
         }
-
-        if(player ==1) //Since player 1 starts first, by checking if its the first players turn at this point 
-                       //allows us to switch it to player 2. As if the code excecutes to this point it is currently player 1's turn 
+        if(player ==1) // Switches the player. If its player 1's turn
         {
-
             player =2;
-
         }
-        else          //If player 1 isnt the current player, then there will be a switch to player 1 
+        else
         {
-
             player = 1;
-
         }
     }
-    if(winner == 0) //Checks is a winner has been found 
-    {
-    printf("\nThe game is a draw\n"); 
-    }
+        if(winner == 0) //Checks is a winner has been found, if not, its a draw 
+        {
+            printf("\nThe game is a draw\n"); 
+        }
 
     sprintf(buffer, "S0\n"); // Once the game if finshed the pen will be lifted up 
     SendCommands(buffer); // That command is sent to the robot 

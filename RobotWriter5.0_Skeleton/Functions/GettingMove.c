@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include "GettingMove.h"
 
+//The function keeps asking the player for row and column until an empty cell is chosen 
+//and inside the 3x3 grid.The cell is marked with the player number.
+//The row and column are addresses of mains variables
 int getMove(int positionTracker[3][3],int player,int *row, int *col)
 
 {
@@ -11,7 +14,7 @@ int getMove(int positionTracker[3][3],int player,int *row, int *col)
     while(correct ==0) // This is a loop which will continue asking the user the co-ordinated until they enter a 
         //valid value 
         {
-            printf("Can player %d enter a co-ordinate",player); 
+            printf("Can player %d enter a co-ordinate",player); //Keeps asking unitl the player puts in the correct value 
             
         
 

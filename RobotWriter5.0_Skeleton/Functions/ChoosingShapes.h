@@ -3,6 +3,6 @@
 
 #include "OpeningReadingShapeFiles/OpeningReadingShapesFile.h" // Brings in the struct of the shapes which will be picked from 
 
-int chooseShapes(struct Shapes *allShapes,int playerShape[2]); //Each player will pick shapes from the list 
+int chooseShapes(struct Shapes *allShapes,int playerShape[2]); //Shapes are displayed and each player will pick shapes from the list 
 
 #endif 
